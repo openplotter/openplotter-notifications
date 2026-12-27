@@ -19,6 +19,7 @@ import sys, ssl, time, ujson, subprocess, threading, importlib, requests, re
 from openplotterSettings import conf
 from openplotterSettings import platform
 from websocket import create_connection
+from openplotterNotifications.visualWindows import VisualWindows
 from openplotterSignalkInstaller import connections
 
 class processActions(threading.Thread):
@@ -101,6 +102,7 @@ def main():
 	if sys.argv[1] != '1':
 		ws = False
 		visualList = {}
+		visualWindows = VisualWindows()
 		soundList = {}
 		actionsList2 = {}
 		subprocess.call(['pkill','-f','openplotter-notifications-visual'])
@@ -176,7 +178,7 @@ def main():
 																		if 'visual' in value['value']['method']:
 																			if not value['path'] in visualList or value['value']['state'] != visualList[value['path']]:
 																				if value['value']['state'] not in visualIgnore:
-																					subprocess.Popen(['openplotter-notifications-visual', value['path'], value['value']['state'], value['value']['message'], update['timestamp'], data['context']])
+																					visualWindows.show(value['path'], notification['state'], notification['message'], update['timestamp'], data['context'])
 																				visualList[value['path']] = value['value']['state']
 																		if 'sound' in value['value']['method']:
 																			if not value['path'] in soundList or value['value']['state'] != soundList[value['path']]:
